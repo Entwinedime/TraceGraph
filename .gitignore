@@ -1,6 +1,6 @@
 .DS_Store
 
-trace_graph
+/trace_graph
 
 .cache
 build

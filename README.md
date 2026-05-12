@@ -8,7 +8,7 @@ Converts Chrome Tracing JSON from Ascend NPU inference into a **dependency DAG**
 Chrome Trace JSON  →  [Parse]  →  [Leaf Extraction]  →  [Edge Construction]  →  [Simulation]  →  Predicted Timeline
                                                            ↑                        ↑
                                                    Correlation / Sync          opt_scale()
-                                                   Sequential / NCCL           what-if scaling
+                                                   Sequential / HCCL           what-if scaling
 ```
 
 The engine takes the flat, timestamp-ordered trace and recovers the **causal structure** that timestamps alone cannot express — CPU launch→NPU execution, cross-stream synchronization, multi-card communication barriers. It then discards original timestamps and replays the DAG topologically, producing a **predicted timeline** driven purely by node durations and dependency edges.
@@ -62,7 +62,7 @@ Options:
   --no-raw                    Skip raw parsed trace export
 ```
 
-**Multiple trace files** are treated as separate GPU cards and automatically merged with NCCL communication edges.
+**Multiple trace files** are treated as separate GPU cards and automatically merged with HCCL communication edges.
 
 All `--scale` values are applied together before a **single** simulation run.
 
@@ -104,7 +104,7 @@ Six substeps executed in strict order:
 | `Sequential` | Same-thread/stream ordering | `addSequentialEdges` |
 | `Correlation` | CPU launch → NPU execution | `addCorrelationEdges` |
 | `Sync` | Cross-stream / CPU-NPU synchronization | `blockinganalysis` |
-| `NCCL` | Multi-card collective communication barrier | `merge_graphs` |
+| `HCCL` | Multi-card collective communication barrier | `merge_graphs` |
 
 ### Blocking Analysis — Four Sync Patterns
 
@@ -142,7 +142,7 @@ static TraceDAG merge_graphs(std::vector<TraceDAG>& graphs);
 - Offsets node/edge IDs across graphs
 - Groups HCCL kernels by name across GPUs  
 - Aligns durations to the minimum within each group
-- Adds **NCCL** cross-dependencies: each GPU's post-communication node waits for all other GPUs' communication nodes
+- Adds **HCCL** cross-dependencies: each GPU's post-communication node waits for all other GPUs' communication nodes
 
 ## What-If Analysis
 

@@ -11,7 +11,7 @@
 
 namespace TraceGraph {
 
-enum class DAGEdgeType { Sequential, Stream, Correlation, Sync, NCCL, Virtual, Custom };
+enum class DAGEdgeType { Sequential, Stream, Correlation, Sync, HCCL, Virtual, Custom };
 
 struct DAGEdge {
     size_t src;

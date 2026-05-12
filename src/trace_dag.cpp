@@ -788,7 +788,7 @@ TraceDAG TraceDAG::merge_graphs(std::vector<TraceDAG> & graphs) {
 
                 for (const auto & p2 : curr_comm_nodes) {
                     if (gpu_i == p2.first && node_i == p2.second) continue;
-                    merged_graph.edges.emplace_back(p2.second, next_node_global, DAGEdgeType::NCCL);
+                    merged_graph.edges.emplace_back(p2.second, next_node_global, DAGEdgeType::HCCL);
                 }
             }
             for (const auto & p : curr_comm_nodes) { merged_graph.nodes[p.second].args["time"] = std::to_string(min_comm_time); }
